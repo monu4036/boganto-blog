@@ -107,7 +107,7 @@ const AdminPanel = () => {
       const response = await categoryAPI.getCategories()
       setCategories(response.categories || [])
     } catch (error) {
-      console.error('Error fetching categories:', error)
+      // Error fetching categories
       showToast('Failed to load categories', 'error')
     }
   }
@@ -126,7 +126,7 @@ const AdminPanel = () => {
       setBlogs(response.blogs || [])
       setTotalPages(Math.ceil((response.total || 0) / 10))
     } catch (error) {
-      console.error('Error fetching blogs:', error)
+      // Error fetching blogs
       showToast('Failed to load blogs', 'error')
     } finally {
       setLoading(false)
@@ -139,7 +139,7 @@ const AdminPanel = () => {
       const response = await bannerAPI.getAdminBanners()
       setBanners(response.banners || [])
     } catch (error) {
-      console.error('Error fetching banners:', error)
+      // Error fetching banners
       showToast('Failed to load banners', 'error')
     } finally {
       setLoading(false)
@@ -229,7 +229,7 @@ const AdminPanel = () => {
         return
       }
       
-      console.log(`Submitting blog with ${validBooks.length} valid related books:`, validBooks)
+      // Submitting blog with related books
       const formPayload = new FormData()
       
       // Add all form fields
@@ -253,15 +253,11 @@ const AdminPanel = () => {
           return bookData
         })
         formPayload.append('related_books', JSON.stringify(booksData))
-        console.log('Related books JSON being sent:', JSON.stringify(booksData))
         
         // Add cover image files separately (only new uploads)
         validBooks.forEach((book, index) => {
           if (book.cover_image && book.cover_image instanceof File) {
             formPayload.append(`book_cover_${index}`, book.cover_image)
-            console.log(`Added cover image for book ${index}:`, book.cover_image.name)
-          } else if (book.cover_image_url) {
-            console.log(`Preserving existing cover image for book ${index}:`, book.cover_image_url)
           }
         })
       }
@@ -295,7 +291,7 @@ const AdminPanel = () => {
       fetchBlogs()
       
     } catch (error) {
-      console.error('Error saving blog:', error)
+      // Error saving blog
       showToast(error.response?.data?.error || 'Failed to save blog', 'error')
     } finally {
       setLoading(false)
@@ -332,7 +328,7 @@ const AdminPanel = () => {
         cover_image: null, // File object for new upload (initially null)
         cover_image_url: book.cover_image || null // Preserve existing image URL
       }))
-      console.log('Loading related books for editing:', formattedBooks)
+      // Loading related books for editing
       setRelatedBooks(formattedBooks)
     } else {
       setRelatedBooks([])
@@ -349,7 +345,7 @@ const AdminPanel = () => {
       showToast('Blog deleted successfully!')
       fetchBlogs()
     } catch (error) {
-      console.error('Error deleting blog:', error)
+      // Error deleting blog
       showToast('Failed to delete blog', 'error')
     }
   }
@@ -410,7 +406,7 @@ const AdminPanel = () => {
       fetchBanners()
       
     } catch (error) {
-      console.error('Error saving banner:', error)
+      // Error saving banner
       showToast(error.response?.data?.error || 'Failed to save banner', 'error')
     } finally {
       setLoading(false)
@@ -438,7 +434,7 @@ const AdminPanel = () => {
       showToast('Banner deleted successfully!')
       fetchBanners()
     } catch (error) {
-      console.error('Error deleting banner:', error)
+      // Error deleting banner
       showToast('Failed to delete banner', 'error')
     }
   }

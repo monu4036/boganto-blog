@@ -1,9 +1,8 @@
 <?php
-// Enable error reporting for debugging
+// Production error handling
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 ini_set('log_errors', 1);
-ini_set('error_log', '/tmp/php_errors.log');
 
 require_once 'config.php';
 require_once 'auth.php';
@@ -42,10 +41,6 @@ switch ($method) {
 }
 
 function addBlog($db) {
-    // Log the incoming request data for debugging
-    error_log('POST data: ' . print_r($_POST, true));
-    error_log('FILES data: ' . print_r($_FILES, true));
-    
     try {
         // Get form data
         $title = isset($_POST['title']) ? sanitizeInput($_POST['title']) : null;
@@ -71,7 +66,6 @@ function addBlog($db) {
         }
         
         if (!empty($errors)) {
-            error_log('Validation errors: ' . implode(', ', $errors));
             sendResponse(['error' => 'Validation failed', 'details' => $errors], 422);
         }
         
@@ -147,9 +141,6 @@ function addBlog($db) {
             $related_books = json_decode($_POST['related_books'], true);
             if ($related_books && is_array($related_books)) {
                 $books_added = addRelatedBooks($db, $blog_id, $related_books);
-                error_log("Blog $blog_id: Added $books_added related books successfully");
-            } else {
-                error_log("Blog $blog_id: Invalid related_books JSON data: " . json_last_error_msg());
             }
         }
         
@@ -166,13 +157,9 @@ function addBlog($db) {
         sendResponse($response_data, 201);
         
     } catch (PDOException $e) {
-        error_log('PDO Exception in addBlog: ' . $e->getMessage());
-        error_log('PDO Error trace: ' . $e->getTraceAsString());
-        sendResponse(['error' => 'Database error occurred', 'details' => $e->getMessage()], 500);
+        sendResponse(['error' => 'Database error occurred'], 500);
     } catch (Exception $e) {
-        error_log('General Exception in addBlog: ' . $e->getMessage());
-        error_log('Error trace: ' . $e->getTraceAsString());
-        sendResponse(['error' => 'An unexpected error occurred', 'details' => $e->getMessage()], 500);
+        sendResponse(['error' => 'An unexpected error occurred'], 500);
     }
 }
 
@@ -192,7 +179,6 @@ function updateBlog($db) {
         $boundary = substr($raw_data, 0, strpos($raw_data, "\r\n"));
         
         if (empty($boundary)) {
-            error_log('Failed to parse boundary from PUT request');
             sendResponse(['error' => 'Invalid multipart/form-data format'], 400);
         }
         
@@ -240,14 +226,7 @@ function updateBlog($db) {
         // Use parsed data for PUT requests
         $_POST = $_PUT;
         $_FILES = $_FILES_PUT;
-        
-        error_log('Parsed PUT FormData - POST: ' . print_r($_POST, true));
-        error_log('Parsed PUT FormData - FILES: ' . print_r(array_keys($_FILES), true));
     }
-    
-    // Log incoming request for debugging
-    error_log('PUT Request - POST data: ' . print_r($_POST, true));
-    error_log('PUT Request - FILES data: ' . print_r($_FILES, true));
     
     try {
         // Check if this is a form data request (with files) or JSON request
@@ -265,9 +244,6 @@ function updateBlog($db) {
             $meta_description = isset($_POST['meta_description']) ? sanitizeInput($_POST['meta_description']) : null;
             $is_featured = isset($_POST['is_featured']) ? (bool)$_POST['is_featured'] : false;
             $status = isset($_POST['status']) ? sanitizeInput($_POST['status']) : 'draft';
-            
-            // Log parsed values for debugging
-            error_log("Parsed FormData - ID: $id, Title: $title, Content length: " . strlen($content ?? '') . ", Category: $category_id");
             
             // Handle file uploads for update
             $featured_image = null;
@@ -333,7 +309,6 @@ function updateBlog($db) {
         }
         
         if (!empty($errors)) {
-            error_log('Update validation errors: ' . implode(', ', $errors));
             sendResponse(['error' => 'Validation failed', 'details' => $errors], 422);
         }
         
@@ -396,9 +371,6 @@ function updateBlog($db) {
             $related_books = json_decode($_POST['related_books'], true);
             if ($related_books && is_array($related_books)) {
                 $books_added = addRelatedBooks($db, $id, $related_books);
-                error_log("Blog $id: Updated with $books_added related books successfully");
-            } else {
-                error_log("Blog $id: Invalid related_books JSON data in update: " . json_last_error_msg());
             }
         }
         
@@ -449,13 +421,9 @@ function updateBlog($db) {
         sendResponse($response_data);
         
     } catch (PDOException $e) {
-        error_log('PDO Exception in updateBlog: ' . $e->getMessage());
-        error_log('PDO Error trace: ' . $e->getTraceAsString());
-        sendResponse(['error' => 'Database error occurred while updating', 'details' => $e->getMessage()], 500);
+        sendResponse(['error' => 'Database error occurred while updating'], 500);
     } catch (Exception $e) {
-        error_log('General Exception in updateBlog: ' . $e->getMessage());
-        error_log('Error trace: ' . $e->getTraceAsString());
-        sendResponse(['error' => 'An unexpected error occurred while updating', 'details' => $e->getMessage()], 500);
+        sendResponse(['error' => 'An unexpected error occurred while updating'], 500);
     }
 }
 
@@ -473,13 +441,9 @@ function deleteBlog($db, $id) {
         }
         
     } catch (PDOException $e) {
-        error_log('PDO Exception in deleteBlog: ' . $e->getMessage());
-        error_log('PDO Error trace: ' . $e->getTraceAsString());
-        sendResponse(['error' => 'Database error occurred while deleting', 'details' => $e->getMessage()], 500);
+        sendResponse(['error' => 'Database error occurred while deleting'], 500);
     } catch (Exception $e) {
-        error_log('General Exception in deleteBlog: ' . $e->getMessage());
-        error_log('Error trace: ' . $e->getTraceAsString());
-        sendResponse(['error' => 'An unexpected error occurred while deleting', 'details' => $e->getMessage()], 500);
+        sendResponse(['error' => 'An unexpected error occurred while deleting'], 500);
     }
 }
 
@@ -507,7 +471,6 @@ function addRelatedBooks($db, $blog_id, $books) {
                 // Priority 1: Check if a new file was uploaded
                 if (isset($_FILES[$cover_image_key]) && $_FILES[$cover_image_key]['error'] === UPLOAD_ERR_OK) {
                     $cover_image = uploadFileToSubfolder($_FILES[$cover_image_key], 'book_covers');
-                    error_log("Book $index: New cover image uploaded - $cover_image");
                 }
                 
                 // Priority 2: Use existing cover_image_url if no new file uploaded
@@ -516,8 +479,6 @@ function addRelatedBooks($db, $blog_id, $books) {
                     // Filter out external URLs (only allow uploaded images or null)
                     if (strpos($cover_image, 'http') === 0 && strpos($cover_image, '/uploads/') === false) {
                         $cover_image = null;
-                    } else {
-                        error_log("Book $index: Preserving existing cover image - $cover_image");
                     }
                 }
                 
@@ -527,8 +488,6 @@ function addRelatedBooks($db, $blog_id, $books) {
                     // Filter out external URLs (only allow uploaded images or null)
                     if (strpos($cover_image, 'http') === 0 && strpos($cover_image, '/uploads/') === false) {
                         $cover_image = null;
-                    } else {
-                        error_log("Book $index: Using provided cover image - $cover_image");
                     }
                 }
                 
@@ -553,8 +512,7 @@ function addRelatedBooks($db, $blog_id, $books) {
         }
         
     } catch (PDOException $e) {
-        // Log error but don't fail the main operation
-        error_log('Failed to add related books: ' . $e->getMessage());
+        // Silently fail - don't break main operation
     }
     
     return $books_added;

@@ -44,7 +44,6 @@ export const AuthProvider = ({ children }) => {
           })
         }
       } catch (error) {
-        console.error('Auth initialization error:', error)
         if (isMounted) {
           setAuthState({
             isAuthenticated: false,
@@ -111,10 +110,8 @@ export const AuthProvider = ({ children }) => {
 
   const checkAuth = async () => {
     try {
-      const isAuth = await authManager.checkAuth()
-      return isAuth
+      return await authManager.checkAuth()
     } catch (error) {
-      console.error('Auth check error:', error)
       return false
     }
   }
