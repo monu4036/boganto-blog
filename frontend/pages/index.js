@@ -85,7 +85,6 @@ const HomePage = ({ initialData, banners: initialBanners }) => {
       setBanners(bannersResponse.banners || []);
     } catch (err) {
       setError("Failed to load content. Please try again.");
-      console.error("Error fetching data:", err);
     } finally {
       setLoading(false);
     }
@@ -666,7 +665,6 @@ export async function getServerSideProps(context) {
       },
     };
   } catch (error) {
-    console.error('Error in getServerSideProps:', error);
     return {
       props: {
         initialData: {

@@ -137,9 +137,5 @@ export class AuthManager {
 }
 
 // Create singleton instance
+// Create singleton instance
 export const authManager = new AuthManager()
-
-// Utility functions
-export const isAuthenticated = () => authManager.isAuthenticated
-export const getCurrentUser = () => authManager.user
-export const checkAuthStatus = () => authManager.checkAuth()
