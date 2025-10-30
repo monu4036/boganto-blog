@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 // API base URL with fallback
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://boganto.com/blog/api';
 
 // Log the API base URL in development
 if (process.env.NODE_ENV !== 'production') {

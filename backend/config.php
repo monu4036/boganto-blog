@@ -25,18 +25,15 @@ class DatabaseConfig {
 
 // CORS headers for React frontend
 $allowed_origins = [
-    'http://localhost:5173', 
-    'http://localhost:3000',
+    'http://boganto.com',
+    'https://boganto.com'
 ];
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-// For e2b.dev sandbox, allow the frontend URL
-if (strpos($origin, 'e2b.dev') !== false && strpos($origin, '5173-') !== false) {
-    header("Access-Control-Allow-Origin: $origin");
-} elseif (in_array($origin, $allowed_origins)) {
+if (in_array($origin, $allowed_origins)) {
     header("Access-Control-Allow-Origin: $origin");
 } else {
-    header("Access-Control-Allow-Origin: http://localhost:5173");
+    header("Access-Control-Allow-Origin: https://boganto.com");
 }
 header("Access-Control-Allow-Credentials: true");
 header("Content-Type: application/json; charset=UTF-8");
@@ -127,11 +124,7 @@ function getFullImageUrl($imagePath) {
     }
     
     // Determine the appropriate base URL
-    $baseUrl = 'http://localhost:8000';
-    if (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'e2b.dev') !== false) {
-        // In e2b.dev sandbox, always use HTTPS for external URLs
-        $baseUrl = 'https://' . $_SERVER['HTTP_HOST'];
-    }
+    $baseUrl = 'https://boganto.com/blog/api';
     
     // If it's a relative path to uploads, convert to full URL
     if (strpos($imagePath, '/uploads/') === 0) {

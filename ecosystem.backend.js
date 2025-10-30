@@ -2,7 +2,7 @@ module.exports = {
   apps: [{
     name: 'boganto-backend',
     script: 'php',
-    args: ['-S', 'localhost:8000', 'server.php'],
+    args: ['server.php'],
     cwd: './backend',
     instances: 1,
     autorestart: true,
