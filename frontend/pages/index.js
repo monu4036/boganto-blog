@@ -627,7 +627,7 @@ export async function getServerSideProps(context) {
 
     
     // For local development, fetch data normally
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://boganto.com/blog/api';
     
     const [blogsRes, featuredRes, bannersRes] = await Promise.all([
       fetch(`${baseUrl}/api/blogs`).catch(() => ({ ok: false })),
